@@ -12,6 +12,9 @@ npm run build     # → dist/
 npm run format    # Prettier over the whole project
 ```
 
+Deploying to a VPS (push to `main` → live in about a minute): see
+[`DEPLOY.md`](DEPLOY.md).
+
 ## How the page is built
 
 React renders every section and all the text, in English or Indonesian
