@@ -24,12 +24,18 @@ Butuh VPS Ubuntu 22.04+ atau Debian 12+ dan akses root.
 
 1. **Push repo ini ke GitHub** (private), termasuk file-file di atas.
 
-2. **Kirim skrip setup ke VPS lalu jalankan:**
+2. **Kirim skrip setup ke VPS** (dari laptop, di folder repo ini), lalu
+   jalankan di VPS. Kalau SSH-mu bukan port 22, tambahkan `-P PORT` untuk
+   `scp` (huruf besar) dan `-p PORT` untuk `ssh` (huruf kecil):
    ```sh
-   scp deploy/setup-vps.sh root@IP_VPS:
-   ssh root@IP_VPS
-   REPO=git@github.com:USERNAME/ais-dup-react.git bash setup-vps.sh
+   scp -P PORT deploy/setup-vps.sh root@IP_VPS:
+   ssh -p PORT root@IP_VPS
+   REPO=git@github.com:USERNAME/REPO.git bash setup-vps.sh
    ```
+   **VPS NAT** (IP publik dipakai bersama, port diteruskan oleh provider):
+   port 80 biasanya tidak bisa dipakai. Tambahkan `HTTP_PORT=` dengan port
+   internal yang diteruskan provider untuk website, misalnya
+   `HTTP_PORT=8080 REPO=... bash setup-vps.sh`.
 
 3. **Tambahkan deploy key saat diminta.** Skrip akan menampilkan public key.
    Di GitHub: repo → Settings → Deploy keys → Add deploy key. Beri judul
@@ -42,6 +48,7 @@ Butuh VPS Ubuntu 22.04+ atau Debian 12+ dan akses root.
    dan sebuah private key. Di GitHub: repo → Settings → Secrets and
    variables → Actions → New repository secret:
    - `VPS_HOST`: IP yang ditampilkan
+   - `VPS_PORT`: port SSH yang kamu pakai dari laptop (22 kalau standar)
    - `VPS_SSH_KEY`: seluruh private key, termasuk baris `BEGIN` dan `END`
 
    Private key itu tidak disimpan di VPS. Kalau terlewat, hapus baris

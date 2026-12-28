@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 # One-time VPS setup for the AIS ITS landing page (Ubuntu 22.04+/Debian 12+).
 #
+# From your laptop (add -P/-p PORT if SSH is not on port 22):
 #   scp deploy/setup-vps.sh root@IP_VPS:
 #   ssh root@IP_VPS
-#   REPO=git@github.com:USERNAME/ais-dup-react.git bash setup-vps.sh
+# Then on the VPS:
+#   REPO=git@github.com:USERNAME/REPO.git bash setup-vps.sh
+#
+# On a NAT VPS (shared IP, forwarded ports) set HTTP_PORT to the internal
+# port your provider forwards for the website, e.g. HTTP_PORT=8080.
 #
 # What it does: swap, Node 22, Nginx, git, rsync, a firewall, a "deploy"
 # user, a read-only GitHub deploy key, the first build, and an SSH key for
@@ -11,6 +16,7 @@
 set -euo pipefail
 
 REPO="${REPO:-}"
+HTTP_PORT="${HTTP_PORT:-80}"
 APP_USER=deploy
 APP_HOME=/home/$APP_USER
 APP_DIR=$APP_HOME/ais-dup-react
@@ -44,9 +50,15 @@ if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split("."
 fi
 echo "node $(node -v), npm $(npm -v), $(nginx -v 2>&1)"
 
-say "3/8 Firewall: SSH, HTTP, HTTPS only"
-ufw allow OpenSSH >/dev/null
-ufw allow 'Nginx Full' >/dev/null
+say "3/8 Firewall: SSH, the website port, HTTPS only"
+# Allow every port sshd really listens on, so a custom SSH port can't be
+# locked out when the firewall turns on.
+SSH_PORTS=$(ss -Htlnp 2>/dev/null | awk '/sshd/ {n = split($4, a, ":"); print a[n]}' | sort -u)
+[ -n "$SSH_PORTS" ] || SSH_PORTS=22
+for p in $SSH_PORTS; do ufw allow "$p/tcp" >/dev/null; done
+echo "SSH port(s) kept open: $SSH_PORTS"
+ufw allow "$HTTP_PORT/tcp" >/dev/null
+ufw allow 443/tcp >/dev/null
 ufw --force enable >/dev/null
 ufw status | sed -n '1,8p'
 
@@ -87,7 +99,9 @@ else
 fi
 
 say "6/8 Nginx site"
-cp "$APP_DIR/deploy/nginx-ais.conf" /etc/nginx/sites-available/ais
+sed -e "s/listen 80 default_server;/listen $HTTP_PORT default_server;/" \
+  -e "s/listen \[::\]:80 default_server;/listen [::]:$HTTP_PORT default_server;/" \
+  "$APP_DIR/deploy/nginx-ais.conf" >/etc/nginx/sites-available/ais
 ln -sf /etc/nginx/sites-available/ais /etc/nginx/sites-enabled/ais
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
@@ -95,6 +109,8 @@ systemctl reload nginx
 
 say "7/8 First build and publish (takes a minute)"
 sudo -H -u "$APP_USER" bash "$APP_DIR/deploy.sh"
+
+PUBLIC_IP=$(curl -fsS4 --max-time 5 https://ifconfig.me 2>/dev/null || hostname -I | awk '{print $1}')
 
 say "8/8 SSH key for GitHub Actions (logs in as '$APP_USER' only)"
 AK=$APP_HOME/.ssh/authorized_keys
@@ -108,7 +124,8 @@ if ! grep -q "github-actions-ais" "$AK"; then
   echo
   echo "Add these on GitHub: repo → Settings → Secrets and variables → Actions"
   echo
-  echo "  VPS_HOST    = $(curl -fsS4 https://ifconfig.me 2>/dev/null || hostname -I | awk '{print $1}')"
+  echo "  VPS_HOST    = $PUBLIC_IP"
+  echo "  VPS_PORT    = the port you use for ssh from your laptop (22 if none)"
   echo "  VPS_SSH_KEY = (everything below, including the BEGIN/END lines)"
   echo
   cat "$TMP/key"
@@ -120,8 +137,8 @@ else
   echo "'github-actions-ais' line from $AK and run this again)"
 fi
 
-IP=$(hostname -I | awk '{print $1}')
-say "Done. The site is live at http://$IP"
+say "Done. Nginx serves the site on port $HTTP_PORT of this server."
+echo "Open http://$PUBLIC_IP$([ "$HTTP_PORT" = 80 ] || echo " (or the public port your provider forwards to $HTTP_PORT)")"
 cat <<EOF
 From now on every push to main deploys by itself (GitHub → Actions tab).
 
