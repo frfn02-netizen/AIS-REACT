@@ -1,0 +1,556 @@
+/* =========================================================
+   HERO SEA — chart background, vessels, and the card that follows
+   the tracked vessel (behaviour in modules/sea.js)
+   ========================================================= */
+.hero__sea {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 60% 55% at 50% 40%,
+      #ffffff 0%,
+      rgba(255, 255, 255, 0) 70%
+    ),
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      var(--brand-wash) 55%,
+      var(--brand-pale) 100%
+    );
+}
+.sea__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sea__grid {
+  stroke: var(--brand);
+  stroke-opacity: 0.06;
+  stroke-width: 1;
+}
+.sea__contour {
+  fill: none;
+  stroke: var(--brand);
+  stroke-opacity: 0.14;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 6;
+}
+.sea__land {
+  fill: #f4f1ea;
+  stroke: #c9d6df;
+  stroke-width: 1.4;
+}
+.sea__place {
+  fill: var(--navy);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.5;
+}
+.sea__place.is-land {
+  font-size: 15px;
+  letter-spacing: 0.32em;
+  opacity: 0.35;
+  text-anchor: middle;
+}
+.sea__place.is-water {
+  fill: var(--brand);
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  opacity: 0.4;
+  text-anchor: middle;
+}
+.sea__place.is-port {
+  fill: var(--brand);
+  opacity: 0.85;
+}
+.sea__place-dot {
+  fill: var(--navy);
+  opacity: 0.45;
+}
+.sea__place-dot.is-port {
+  fill: #ffffff;
+  stroke: var(--brand);
+  stroke-width: 2.5;
+  opacity: 1;
+}
+.sea__lane {
+  fill: none;
+  stroke: var(--navy);
+  stroke-opacity: 0.08;
+  stroke-width: 1.5;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+}
+
+.vessel {
+  cursor: pointer;
+  outline: none;
+}
+.vessel__wake {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.85;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vessel__hit {
+  fill: transparent;
+  stroke: var(--brand);
+  stroke-opacity: 0;
+  stroke-width: 1.5;
+  transition: stroke-opacity 0.2s ease;
+}
+.vessel__art {
+  filter: drop-shadow(0 2px 2px rgba(29, 44, 59, 0.22));
+  opacity: 0.88;
+  transition: opacity 0.3s ease;
+}
+.vessel:hover .vessel__hit,
+.vessel:focus-visible .vessel__hit {
+  stroke-opacity: 0.5;
+}
+.vessel:hover .vessel__art,
+.vessel:focus-visible .vessel__art {
+  opacity: 1;
+}
+.vessel.is-tracked .vessel__art {
+  opacity: 1;
+}
+.vessel.is-tracked .vessel__hit {
+  stroke-opacity: 0.55;
+  stroke-dasharray: 3 4;
+}
+.vessel.is-tracked .vessel__wake {
+  stroke: var(--brand);
+  stroke-opacity: 0.22;
+}
+.sea__svg.is-idle .sea__leader,
+.sea__svg.is-idle .sea__anchor,
+.sea__svg.is-idle .sea__ping {
+  visibility: hidden;
+}
+.sea__leader {
+  stroke: var(--brand);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+.sea__anchor {
+  fill: var(--brand);
+}
+.sea__ping {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sea__ping.is-on {
+  animation: sea-ping 1.8s var(--ease-out);
+}
+@keyframes sea-ping {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(4.5);
+  }
+}
+
+/* The card that follows the tracked vessel. */
+.sea-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 252px;
+  padding: 0.85rem 0.95rem 0.8rem;
+  border-radius: var(--r-16);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 18px 40px rgba(29, 44, 59, 0.16);
+  text-align: left;
+  opacity: 0;
+  scale: 0.92;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    scale 0.45s var(--ease-out);
+  will-change: transform;
+}
+.sea-card.is-in {
+  opacity: 1;
+  scale: 1;
+  pointer-events: auto;
+}
+.sea-card.is-in.is-switching > * {
+  animation: sea-card-swap 0.45s var(--ease-out);
+}
+@keyframes sea-card-swap {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+.sea-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sea-card__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--brand);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.sea-card__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 0 rgba(31, 122, 176, 0.5);
+  animation: sea-dot 1.8s ease-out infinite;
+}
+@keyframes sea-dot {
+  70% {
+    box-shadow: 0 0 0 6px rgba(31, 122, 176, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(31, 122, 176, 0);
+  }
+}
+.sea-card__close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.sea-card__close:hover {
+  background: var(--brand-pale);
+  color: var(--brand);
+}
+.sea-card__close svg {
+  width: 14px;
+  height: 14px;
+}
+.sea-card__badge {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.sea-card__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.sea-card__title > div {
+  min-width: 0;
+}
+.sea-card__title strong {
+  display: block;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.sea-card__dest {
+  display: block;
+  margin-top: 0.1rem;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sea-card__dest [data-sea] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.sea-card__meta .nowrap {
+  white-space: nowrap;
+}
+.sea-card__meta {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.sea-card__status {
+  flex: none;
+  align-self: flex-start;
+  padding: 0.12rem 0.4rem;
+  border-radius: var(--r-4);
+  background: var(--brand-pale);
+  color: var(--brand);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sea-card__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem 0.75rem;
+  margin: 0.6rem 0 0;
+}
+.sea-card__item--wide {
+  grid-column: 1 / -1;
+}
+.sea-card__item dt {
+  color: var(--color-muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sea-card__item dd {
+  margin: 0.1rem 0 0;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sea-card__ago {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* The chart dissolves into the page instead of ending on a hard edge:
+   the sea colour fades to white and the grid's meridians run on and
+   fade out with it. */
+.hero__fade {
+  position: relative;
+  height: 160px;
+  margin-top: -1px;
+  background: linear-gradient(
+    180deg,
+    var(--brand-pale) 0%,
+    var(--brand-wash) 45%,
+    #ffffff 100%
+  );
+  pointer-events: none;
+}
+.hero__fade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    rgba(31, 122, 176, 0.06) 1px,
+    transparent 1px
+  );
+  background-size: 64px 100%;
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+}
+.hero + .about {
+  padding-top: 24px;
+}
+
+@media (max-width: 767px) {
+  .hero__sea {
+    position: relative;
+    inset: auto;
+    order: 1;
+    height: 360px;
+    margin-top: 2rem;
+    background: linear-gradient(180deg, var(--brand-wash), var(--brand-pale));
+    /* Soft top edge; the bottom flows into .hero__fade. */
+    -webkit-mask-image: linear-gradient(transparent, #000 64px);
+    mask-image: linear-gradient(transparent, #000 64px);
+  }
+  .sea-card {
+    width: 244px;
+  }
+  .hero__fade {
+    height: 96px;
+  }
+}
+
+/* ---------- Map details (Suramadu, pipeline, anchorage) ---------- */
+.sea__bridge {
+  stroke: #8f99a3;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.sea__pipe {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.sea__anchorage {
+  fill: rgba(48, 67, 87, 0.04);
+  stroke: var(--navy);
+  stroke-opacity: 0.35;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+.sea__note {
+  fill: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.sea__note--center {
+  text-anchor: middle;
+}
+/* Things beyond the first screen only show while exploring. */
+.sea__svg:not(.is-exploring) .is-detail,
+.sea__svg:not(.is-exploring) .vessel.is-extra,
+.sea__svg:not(.is-exploring) .sea__lane.is-extra {
+  display: none;
+}
+.sea__cam {
+  will-change: transform;
+}
+
+/* ---------- Explore mode ---------- */
+html.map-open {
+  overflow: hidden;
+}
+.hero__film,
+.hero__fade {
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s var(--ease-out);
+}
+.hero.is-exploring .hero__film {
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+}
+.hero.is-exploring .hero__film a,
+.hero.is-exploring .hero__film button {
+  pointer-events: none;
+}
+.hero.is-exploring .hero__sea {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hero.is-exploring .hero__sea.is-dragging {
+  cursor: grabbing;
+}
+.sea-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 8px 8px 8px 18px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 14px 36px rgba(29, 44, 59, 0.16);
+  transform: translateX(-50%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: controls-in 0.4s var(--ease-out);
+}
+.sea-controls[hidden] {
+  display: none;
+}
+@keyframes controls-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+.sea-controls__hint {
+  margin: 0;
+  max-width: 22rem;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.sea-controls__group {
+  display: flex;
+  gap: 4px;
+}
+.sea-controls .icon-btn {
+  width: 38px;
+  height: 38px;
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+.hero__actions .btn {
+  margin-top: 0;
+}
+.hero__actions svg {
+  flex: none;
+}
+
+@media (max-width: 767px) {
+  .hero.is-exploring .hero__top {
+    min-height: 100svh;
+  }
+  .hero.is-exploring .hero__sea {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+  }
+  .sea-controls {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    transform: none;
+    border-radius: var(--r-16);
+    animation: none;
+  }
+  .sea-controls__hint {
+    flex: 1 1 100%;
+    font-size: 12px;
+  }
+  .hero__actions .btn {
+    flex: 1 1 100%;
+  }
+}

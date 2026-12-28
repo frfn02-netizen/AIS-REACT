@@ -1,0 +1,112 @@
+/* =========================================================
+   HERO — the interactive AIS sea (hero-sea.css) behind one large
+   headline bottom-left and a short line bottom-right (Saildrone layout)
+   ========================================================= */
+.hero--film {
+  position: relative;
+  overflow: clip;
+  color: var(--navy-deep);
+}
+.hero--film .hero__top {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: max(100svh, 680px);
+  padding-block: calc(var(--nav-h) + 24px) clamp(2.5rem, 6vh, 4.5rem);
+  isolation: isolate;
+}
+/* Text sits above the sea but lets clicks through to the vessels. */
+.hero__film {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.hero__film a,
+.hero__film button {
+  pointer-events: auto;
+}
+.hero__film {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: end;
+}
+.hero__label {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin: 0 0 1.5rem;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.hero__label > span[aria-hidden] {
+  color: var(--brand);
+}
+.hero__headline {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(44px, 5.8vw, 88px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Word spans for the scroll drift (modules/heroDrift.js). */
+.hero__word {
+  display: inline-block;
+  will-change: transform;
+}
+.hero__aside {
+  padding-left: 1.25rem;
+  border-left: 1px solid rgba(48, 67, 87, 0.25);
+}
+.hero__aside p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.hero__aside .sea__hint {
+  margin-top: 1rem;
+  font-size: 12px;
+}
+@media (max-width: 860px) {
+  .hero__film {
+    grid-template-columns: 1fr;
+  }
+  .hero__aside {
+    max-width: 30rem;
+  }
+}
+@media (max-width: 767px) {
+  /* On phones the sea gets its own band above the text, so the
+     following card never covers the headline. */
+  .hero--film .hero__top {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    padding-top: calc(var(--nav-h) + 4px);
+  }
+  .hero--film .hero__sea {
+    order: 0;
+    height: 340px;
+    margin: 0 0 1.75rem;
+  }
+  .hero__headline {
+    font-size: clamp(38px, 11.5vw, 56px);
+  }
+  .hero__label {
+    font-size: 11px;
+  }
+  /* The phone band is small: keep the port and the strait, drop the rest. */
+  .hero--film .sea__place.is-town,
+  .hero--film .sea__place.is-land,
+  .hero--film .sea__place-dot.is-town {
+    display: none;
+  }
+}

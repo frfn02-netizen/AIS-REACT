@@ -1,0 +1,246 @@
+/* =========================================================
+   BASE
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-background);
+  overflow-x: hidden;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+html.menu-open,
+html.lightbox-open {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--color-text);
+  background: var(--color-background);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section {
+  padding-block: var(--section-pad);
+  scroll-margin-top: var(--nav-h);
+}
+.muted {
+  color: var(--color-muted);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 2000;
+  padding: 0.6rem 1rem;
+  border-radius: var(--r-8);
+  background: var(--brand);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* =========================================================
+   TYPE SCALE (desktop / ≤1024 / ≤767)
+   ========================================================= */
+.display-1 {
+  font-size: 96px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.display-2 {
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.display-3 {
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.heading-1 {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.heading-2 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.subtitle-1 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.body-1 {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+.body-2 {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.caption-1 {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.33;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1024px) {
+  .display-1 {
+    font-size: 72px;
+  }
+  .display-2 {
+    font-size: 48px;
+  }
+  .display-3 {
+    font-size: 36px;
+  }
+  .heading-1 {
+    font-size: 26px;
+  }
+  .subtitle-1 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 767px) {
+  .display-1 {
+    font-size: 44px;
+    letter-spacing: -0.03em;
+  }
+  .display-2 {
+    font-size: 34px;
+  }
+  .display-3 {
+    font-size: 28px;
+  }
+  .heading-1 {
+    font-size: 22px;
+  }
+  .heading-2 {
+    font-size: 19px;
+  }
+  .subtitle-1 {
+    font-size: 16px;
+  }
+  .body-1 {
+    font-size: 16px;
+  }
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+.eyebrow {
+  color: var(--brand);
+  margin-bottom: 1.25rem;
+}
+
+/* Scroll-composed headings */
+.compose-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.compose-char {
+  display: inline-block;
+  will-change: opacity, transform;
+}
+
+/* =========================================================
+   REVEAL
+   ========================================================= */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition:
+    opacity 0.7s ease var(--reveal-delay, 0s),
+    transform 0.7s var(--ease-out) var(--reveal-delay, 0s);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* =========================================================
+   SECTION HEADS
+   ========================================================= */
+.section__head {
+  margin-bottom: clamp(3rem, 7vw, 6rem);
+}
+.section__head h2 {
+  max-width: 20ch;
+}
+.section__support {
+  max-width: 36rem;
+  margin-top: 1.5rem;
+}

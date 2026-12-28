@@ -1,0 +1,197 @@
+/* =========================================================
+   NAVBAR
+   ========================================================= */
+.navbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+}
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: var(--nav-h);
+  border-radius: 0;
+  transition:
+    max-width 0.55s var(--ease-out),
+    height 0.55s var(--ease-out),
+    margin-top 0.55s var(--ease-out),
+    padding 0.55s var(--ease-out),
+    gap 0.55s var(--ease-out),
+    border-radius 0.55s var(--ease-out),
+    background 0.35s ease,
+    box-shadow 0.35s ease;
+}
+.navbar__logo img {
+  display: block;
+  width: 132px;
+  height: auto;
+  transition: width 0.55s var(--ease-out);
+}
+
+/* Scrolled: a floating capsule, close to the top but with room around it. */
+.navbar--scrolled .navbar__inner {
+  max-width: 1120px;
+  height: 64px;
+  margin-top: 12px;
+  padding: 0 10px 0 24px;
+  gap: 1.25rem;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 0 0 1px rgba(213, 227, 238, 0.9),
+    0 12px 32px rgba(29, 44, 59, 0.1);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+.navbar--scrolled .navbar__logo img {
+  width: 104px;
+}
+.navbar--scrolled .navbar__nav a {
+  padding: 0.45rem 0.7rem;
+}
+.navbar__nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline: auto;
+}
+.navbar__nav a {
+  position: relative;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--r-pill);
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+.navbar__nav a:hover {
+  color: var(--color-text);
+}
+.navbar__nav a.is-active {
+  color: var(--brand);
+  background: var(--color-overlay);
+}
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lang-switch {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-pill);
+}
+.lang-switch button {
+  padding: 0.3rem 0.65rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.lang-switch button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--brand);
+}
+
+.navbar__burger {
+  display: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: transparent;
+}
+.navbar__burger span {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  height: 1.5px;
+  background: var(--color-text);
+  transition:
+    transform 0.3s var(--ease-out),
+    top 0.3s var(--ease-out);
+}
+.navbar__burger span:first-child {
+  top: 17px;
+}
+.navbar__burger span:last-child {
+  top: 25px;
+}
+.navbar--open .navbar__burger span:first-child {
+  top: 21px;
+  transform: rotate(45deg);
+}
+.navbar--open .navbar__burger span:last-child {
+  top: 21px;
+  transform: rotate(-45deg);
+}
+
+.navbar__mobile {
+  position: fixed;
+  inset: var(--nav-h) 0 0;
+  padding: 2rem var(--gutter);
+  background: var(--color-background);
+  animation: menu-in 0.35s var(--ease-out);
+}
+.navbar__mobile nav {
+  display: flex;
+  flex-direction: column;
+}
+.navbar__mobile a {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.navbar--open {
+  background: var(--color-background);
+}
+
+@media (max-width: 1024px) {
+  .navbar--scrolled .navbar__inner {
+    max-width: calc(100% - 32px);
+    padding: 0 8px 0 20px;
+  }
+  .navbar__nav,
+  .navbar__cta {
+    display: none;
+  }
+  .navbar__actions {
+    margin-left: auto;
+  }
+  .navbar__burger {
+    display: block;
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar--scrolled .navbar__inner {
+    max-width: calc(100% - 20px);
+    height: 60px;
+    margin-top: 10px;
+    padding: 0 8px 0 16px;
+  }
+  .navbar--scrolled .navbar__logo img {
+    width: 96px;
+  }
+}

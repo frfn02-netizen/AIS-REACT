@@ -1,0 +1,103 @@
+/* =========================================================
+   BUTTONS / CHIPS
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0 1.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.btn--sm {
+  min-height: 42px;
+  padding: 0 1.2rem;
+  font-size: 14px;
+}
+.btn--primary {
+  color: var(--on-accent);
+  background: var(--brand);
+}
+.btn--primary:hover {
+  background: var(--brand-hover);
+}
+.btn--ghost {
+  color: var(--color-text);
+  border-color: var(--color-border);
+  background: transparent;
+}
+.btn--ghost:hover {
+  border-color: var(--color-text);
+  background: var(--color-overlay);
+}
+.btn--dark {
+  color: var(--brand);
+  background: #ffffff;
+}
+.btn--dark:hover {
+  background: var(--brand-pale);
+}
+.btn__arrow {
+  transition: transform 0.25s var(--ease-out);
+}
+.btn:hover .btn__arrow {
+  transform: translateX(3px);
+}
+
+.chip {
+  display: inline-flex;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--r-8);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.chip--brand {
+  color: var(--brand);
+  background: var(--brand-pale);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease,
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.icon-btn:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.icon-btn--sm {
+  width: 40px;
+  height: 40px;
+}

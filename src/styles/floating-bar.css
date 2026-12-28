@@ -1,0 +1,65 @@
+/* =========================================================
+   FLOATING CTA
+   ========================================================= */
+.floating {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px rgba(29, 44, 59, 0.18);
+  transform: translate3d(-50%, calc(100% + 40px), 0);
+  pointer-events: none;
+}
+.floating.is-ready {
+  transition: transform 0.5s var(--ease-out);
+}
+.floating.is-visible {
+  transform: translate3d(-50%, 0, 0);
+  pointer-events: auto;
+}
+.floating__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  min-height: 42px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.floating__copy:hover {
+  background: var(--color-overlay);
+}
+.floating__copy.is-copied {
+  color: var(--brand);
+}
+.floating__copy-icon {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 480px) {
+  .floating {
+    left: 12px;
+    right: 12px;
+    transform: translate3d(0, calc(100% + 40px), 0);
+    justify-content: space-between;
+  }
+  .floating.is-visible {
+    transform: none;
+  }
+}

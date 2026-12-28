@@ -1,0 +1,71 @@
+/* =========================================================
+   TOKENS — palette taken from the AIS ITS logo (blue + slate navy);
+   layout + type scale follow the Typewave structure from the
+   reverse-engineering report.
+   ========================================================= */
+:root {
+  /* Everything derives from the two colours in the AIS ITS logo:
+     brand blue #1F7AB0 (mark + wordmark) and slate navy #304357 (tagline).
+     The logo is drawn for a light ground, so the page is light. */
+  --brand: #1f7ab0;
+  --brand-hover: #17628f;
+  --brand-pale: #dcebf6;
+  --brand-wash: #f2f8fc;
+  --navy: #304357;
+  --navy-deep: #1d2c3b;
+
+  --color-background: #ffffff;
+  --color-surface: var(--brand-wash);
+  --color-surface-raised: #ffffff;
+  --color-text: var(--navy-deep);
+  --color-muted: #5a6b7c;
+  --color-border: #d5e3ee;
+  --color-overlay: rgba(31, 122, 176, 0.07);
+  --on-accent: #ffffff;
+
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --container: 1344px;
+  --gutter: 48px;
+  --section-pad: 120px;
+  --nav-h: 88px;
+
+  --r-4: 4px;
+  --r-8: 8px;
+  --r-16: 16px;
+  --r-24: 24px;
+  --r-pill: 9999px;
+
+  --shadow-card:
+    0 1px 2px rgba(29, 44, 59, 0.06), 0 12px 32px rgba(29, 44, 59, 0.08);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Signal pairs: a block colour plus the text/icon colour that reads on it. */
+.is-brand {
+  --signal: var(--brand);
+  --on-signal: #ffffff;
+}
+.is-pale {
+  --signal: var(--brand-pale);
+  --on-signal: var(--navy);
+}
+.is-navy {
+  --signal: var(--navy);
+  --on-signal: #ffffff;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --section-pad: 80px;
+  }
+}
+@media (max-width: 767px) {
+  :root {
+    --gutter: 24px;
+    --section-pad: 56px;
+    --nav-h: 72px;
+  }
+}

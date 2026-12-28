@@ -1,0 +1,20 @@
+/* =========================================================
+   TYPE INSPECTOR (?inspect)
+   ========================================================= */
+.type-inspector-badge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3000;
+  padding: 4px 8px;
+  border-radius: var(--r-4);
+  background: var(--navy);
+  color: #ffffff;
+  font: 500 11px var(--font-mono);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.type-inspector-badge.is-on {
+  opacity: 1;
+}

@@ -1,0 +1,21 @@
+/* Stylesheet entry. Order matters: tokens and base first, then one file
+   per page section (in page order), reduced-motion overrides last. */
+
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/components.css";
+@import "./styles/navbar.css";
+@import "./styles/hero.css";
+@import "./styles/hero-sea.css";
+@import "./styles/about.css";
+@import "./styles/workflow.css";
+@import "./styles/live-track.css";
+@import "./styles/live-track-card.css";
+@import "./styles/features.css";
+@import "./styles/faq.css";
+@import "./styles/contact.css";
+@import "./styles/footer.css";
+@import "./styles/floating-bar.css";
+@import "./styles/lightbox.css";
+@import "./styles/inspector.css";
+@import "./styles/reduced-motion.css";
