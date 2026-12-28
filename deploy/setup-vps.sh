@@ -90,9 +90,18 @@ KEY=$APP_HOME/.ssh/github_deploy
 if [ ! -f "$KEY" ]; then
   sudo -H -u "$APP_USER" ssh-keygen -q -t ed25519 -N "" -C "ais-vps-deploy" -f "$KEY"
 fi
-sudo -H -u "$APP_USER" bash -c "ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null; sort -u -o ~/.ssh/known_hosts ~/.ssh/known_hosts"
+# Some providers block outgoing port 22; GitHub also answers SSH on 443.
+if timeout 5 bash -c '</dev/tcp/github.com/22' 2>/dev/null; then
+  GH_HOST=github.com GH_PORT=22
+else
+  echo "outgoing port 22 is blocked here; using GitHub's SSH on port 443"
+  GH_HOST=ssh.github.com GH_PORT=443
+fi
+sudo -H -u "$APP_USER" bash -c "ssh-keyscan -p $GH_PORT -t ed25519 $GH_HOST >> ~/.ssh/known_hosts 2>/dev/null; sort -u -o ~/.ssh/known_hosts ~/.ssh/known_hosts"
 cat >"$APP_HOME/.ssh/config" <<EOF
 Host github.com
+  HostName $GH_HOST
+  Port $GH_PORT
   IdentityFile ~/.ssh/github_deploy
   IdentitiesOnly yes
 EOF
@@ -106,14 +115,22 @@ if [ ! -d "$APP_DIR/.git" ]; then
   echo
   cat "$KEY.pub"
   echo
-  until sudo -H -u "$APP_USER" git ls-remote "$REPO" >/dev/null 2>&1; do
-    read -rp "Press Enter once the key is added (Ctrl+C to stop)… " _
+  echo "(on GitHub's website, not in this terminal)"
+  echo
+  until ERR=$(sudo -H -u "$APP_USER" git ls-remote "$REPO" 2>&1 >/dev/null); do
+    echo "GitHub says: $(printf '%s' "$ERR" | grep -v '^$' | tail -1)"
+    read -rp "Press Enter to try again (Ctrl+C to stop)… " _
   done
   sudo -H -u "$APP_USER" git clone --quiet "$REPO" "$APP_DIR"
   echo "cloned into $APP_DIR"
 else
-  echo "repo already cloned"
+  echo "repo already cloned; updating it"
+  sudo -H -u "$APP_USER" git -C "$APP_DIR" fetch --quiet origin
+  sudo -H -u "$APP_USER" git -C "$APP_DIR" reset --hard --quiet "origin/$(sudo -H -u "$APP_USER" git -C "$APP_DIR" rev-parse --abbrev-ref HEAD)"
 fi
+for f in deploy.sh deploy/caddy-ais.caddy deploy/nginx-ais.conf; do
+  [ -f "$APP_DIR/$f" ] || die "$f is not in the repo on GitHub yet: push your latest commits from your laptop, then run this again."
+done
 
 if [ "$WEB" = caddy ]; then
   say "6/8 Caddy site for $SERVER_NAME (HTTPS by Caddy)"
