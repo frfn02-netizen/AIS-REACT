@@ -12,6 +12,7 @@ git push → GitHub Actions → SSH ke VPS → deploy.sh
 |---|---|
 | `deploy/setup-vps.sh` | Setup VPS sekali saja: swap, Node 22, Nginx, firewall, user `deploy`, key, build pertama |
 | `deploy/nginx-ais.conf` | Konfigurasi Nginx (dipasang oleh setup-vps.sh) |
+| `deploy/caddy-ais.caddy` | Konfigurasi Caddy, dipakai kalau server sudah menjalankan Caddy di port 80/443 |
 | `deploy.sh` | Build dan publish; dijalankan GitHub Actions di setiap push |
 | `.github/workflows/deploy.yml` | Workflow GitHub Actions |
 
@@ -32,9 +33,19 @@ Butuh VPS Ubuntu 22.04+ atau Debian 12+ dan akses root.
    ssh -p PORT root@IP_VPS
    REPO=git@github.com:USERNAME/REPO.git bash setup-vps.sh
    ```
-   **VPS NAT** (IP publik dipakai bersama, port diteruskan oleh provider):
-   port 80 biasanya tidak bisa dipakai. Tambahkan `HTTP_PORT=` dengan port
-   internal yang diteruskan provider untuk website, misalnya
+   **Dengan domain** (domain gratis seperti `nama.duckdns.org` juga bisa)
+   yang sudah diarahkan ke IP VPS, tambahkan `SERVER_NAME=`. Nginx hanya
+   melayani nama itu, dan HTTPS dipasang otomatis dengan certbot:
+   `SERVER_NAME=ais.nama.duckdns.org REPO=... bash setup-vps.sh`
+
+   **Kalau Caddy sudah jalan di port 80/443** (misalnya untuk website
+   lain), skrip mendeteksinya sendiri. Situs ini ditambahkan ke
+   `/etc/caddy/Caddyfile` (backup di `Caddyfile.bak-ais`), Nginx tidak
+   dipasang, dan Caddy yang mengurus HTTPS. `SERVER_NAME` wajib diisi.
+
+   **VPS NAT tanpa domain** (IP publik dipakai bersama): port 80 lewat IP
+   biasanya tidak bisa. Teruskan satu port di panel provider, lalu pakai
+   `HTTP_PORT=` dengan port internal itu, misalnya
    `HTTP_PORT=8080 REPO=... bash setup-vps.sh`.
 
 3. **Tambahkan deploy key saat diminta.** Skrip akan menampilkan public key.
@@ -68,11 +79,8 @@ Butuh VPS Ubuntu 22.04+ atau Debian 12+ dan akses root.
 
 ## Masih perlu dikerjakan manual
 
-- **Domain dan HTTPS** (kalau tidak cukup pakai IP): arahkan DNS domain ke
-  IP VPS, isi `server_name` di `/etc/nginx/sites-available/ais`, lalu:
-  ```sh
-  apt install -y certbot python3-certbot-nginx && certbot --nginx
-  ```
+- **Domain menyusul** (setup awal tanpa domain): arahkan DNS domain ke IP
+  VPS, lalu jalankan ulang skrip dengan `SERVER_NAME=`.
 - **Kunci SSH server.** Lakukan *setelah* kamu memastikan bisa login dengan
   SSH key. Di `/etc/ssh/sshd_config`, set `PasswordAuthentication no` dan
   `PermitRootLogin prohibit-password`, lalu `systemctl reload ssh`.

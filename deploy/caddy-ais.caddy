@@ -1,0 +1,43 @@
+# Caddy site for the AIS ITS landing page, used when Caddy already serves
+# ports 80/443 on the server. deploy/setup-vps.sh appends it to
+# /etc/caddy/Caddyfile with SITE_NAME replaced by the real domain.
+# Caddy gets and renews the HTTPS certificate by itself.
+SITE_NAME {
+	root * /var/www/ais
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Never serve dotfiles (.git and the like) if one ever lands here.
+	@dotfiles path */.*
+	handle @dotfiles {
+		respond 403
+	}
+
+	# Built files carry a content hash in their name: cache them for a year.
+	@asset {
+		path /assets/*
+		file
+	}
+	handle @asset {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	# A missing asset is a plain 404, never the page.
+	handle /assets/* {
+		respond 404
+	}
+
+	# Everything else: always check for a new version, so a deploy shows
+	# up on reload; unknown paths get the page.
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}
